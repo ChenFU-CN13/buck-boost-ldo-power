@@ -2,11 +2,26 @@
 
 一块集成 **Buck 降压 + LDO 线性稳压 + Boost 升压** 与 **双电源二极管或流（OR-ing）自动切换** 的电源教学/供板模块。支持 DC 12.6V 与 Type-C 5V 两路输入自动切换、互不倒灌，输出 5V / 3.3V / 5V（Boost）三路电源给后级项目供电。
 
-原理图与 PCB 独立设计、嘉立创打样、手工焊接，**静态电压与 Type-C 供电路径带载实测通过**——Boost 输出直接给 STM32F103 项目供电，运行稳定。
+初版原理图与 PCB 独立设计、嘉立创打样、手工焊接，**初版静态电压与 Type-C 供电路径带载实测通过**——Boost 输出直接给 STM32F103 项目供电，运行稳定。
 
 ![PCB 顶层](Hardware/Images/pcb-top.png)
 
 ---
+
+## 2026-11-08 更新：电源输入与保护电路
+
+本次更新原理图、PCB 顶层和 PCB 底层图片，并补充相对于修复前设计的修改说明：
+
+| 修改位置 | 修复前 | 修复后 |
+|:---|:---|:---|
+| Q1 栅极与 R1（4.7kΩ） | 栅极接 SW1 的 1 脚；R1 接输入正极与 3 脚所在支路，未形成固定的栅极上拉 | R1 固定接在输入正极与栅极之间，提供关断上拉 |
+| SW1 与 R2（1kΩ） | 1 脚接栅极，2 脚经 R2 接地，3 脚接 R1/D1 支路；切到 2—3 挡时栅极悬空 | 1 脚接栅极，2 脚经 R2 接地，3 脚不接；接通 1—2 时下拉栅极，切到 2—3 时由 R1 上拉栅极 |
+| D1（BZT52C16） | 位于 R1/R2 和开关组成的支路中，未直接跨接电源轨 | 阴极接 VBAT+，阳极接 GND，改为直接跨接开关后的电源轨 |
+| PCB | 修复前布局 | 配合电源开关电路修改，调整局部布局 |
+
+Q1 的修改集中在栅极控制接线；所对比的新旧原理图中，源漏方向未改变。栅极拉向源极电位实现关断、拉低栅极实现导通的依据见 [TI SLPA021，第 5.3、6 节，第 7—8 页](https://www.ti.com/lit/an/slpa021/slpa021.pdf)。
+
+**资料版本：本次只同步 `Hardware/Images/` 内的三张 PNG。仓库中的 `.epro2`、原理图 PDF、Gerber 和 BOM 仍为旧版，尚未同步本次修订，不能据此制作本次修订版。下文电压和带载数据均为初版实测，本次未新增修订版实测记录。**
 
 ## 功能特性
 
@@ -61,9 +76,13 @@ Type-C 5V ─ F1(0.5A) ─ D5(5.6V钳位) ─ Input_5V ─ D4(SS54) ────
 |:---:|:---:|
 | ![顶层](Hardware/Images/pcb-top.png) | ![底层](Hardware/Images/pcb-bottom.png) |
 
-完整原理图：[Hardware/Schematic/SCH_buck-boost-ldo.pdf](Hardware/Schematic/SCH_buck-boost-ldo.pdf)
+本次更新的原理图图片：
 
-## 实测数据
+![原理图](Hardware/Images/schematic.png)
+
+旧版原理图 PDF（未同步本次修订）：[Hardware/Schematic/SCH_buck-boost-ldo.pdf](Hardware/Schematic/SCH_buck-boost-ldo.pdf)
+
+## 实测数据（初版）
 
 仪表：胜利 9205C 数字万用表（DC 电压档）。完整数据见 [Verification/测试记录.md](Verification/测试记录.md)。
 
@@ -95,18 +114,18 @@ Type-C 供电时 D6 阳极 0V、阴极 4.98V，实测证明 5V 不会经 Buck �
 ```
 ├── README.md
 ├── Hardware/
-│   ├── EasyEDA-Pro/     # 嘉立创EDA专业版工程文件（.epro2，可直接打开编辑）
-│   ├── Gerber/          # 制板文件（Gerber 压缩包，可直接下单）
-│   ├── Schematic/       # 原理图 PDF
-│   ├── Images/          # PCB 与原理图 PNG
-│   └── BOM/             # 物料清单（含嘉立创下单 BOM）
+│   ├── EasyEDA-Pro/     # 旧版嘉立创EDA工程文件（本次未更新）
+│   ├── Gerber/          # 旧版制板文件（未同步本次修订）
+│   ├── Schematic/       # 旧版原理图 PDF
+│   ├── Images/          # 本次更新的 PCB 与原理图 PNG
+│   └── BOM/             # 旧版物料清单（本次未更新）
 ├── Docs/                # PCB 焊接指南
 └── Verification/        # 测试记录（实测数据与分析）
 ```
 
 ## 设计工具
 
-- 原理图 / PCB：嘉立创 EDA 专业版（工程文件已包含在仓库内，可直接复现打样）
+- 原理图 / PCB：嘉立创 EDA 专业版（仓库原生工程为旧版，本次仅更新图片）
 - 制板：嘉立创 PCB 打样
 - 焊接：贴片工艺手工焊接
 
